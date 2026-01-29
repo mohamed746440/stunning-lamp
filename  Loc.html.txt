@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مشاركة الموقع</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#getLocation {
+    background: #4CAF50;
+    color: white;
+}
+
+#sendLocation {
+    background: #2196F3;
+    color: white;
+    display: none;
+}
+
+#status {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+iframe {
+    width: 100%;
+    height: 250px;
+    border: none;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>📍 مشاركة موقعك</h2>
+
+    <button id="getLocation">الحصول على موقعي</button>
+    <button id="sendLocation">إرسال موقعي</button>
+
+    <div id="status"></div>
+    <div id="map"></div>
+</div>
+
+<script>
+let lat, lon;
+
+document.getElementById('getLocation').onclick = () => {
+    const status = document.getElementById('status');
+
+    if (!navigator.geolocation) {
+        status.textContent = 'المتصفح لا يدعم تحديد الموقع';
+        return;
+    }
+
+    status.textContent = 'جاري طلب إذن الموقع...';
+
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+
+            status.innerHTML = `✅ تم الحصول على الموقع<br>
+            ${lat}<br>${lon}`;
+
+            document.getElementById('map').innerHTML = `
+                <iframe
+                src="https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed">
+                </iframe>
+            `;
+
+            document.getElementById('sendLocation').style.display = 'block';
+        },
+        () => {
+            status.textContent = '❌ تم رفض الإذن';
+        }
+    );
+};
+
+document.getElementById('sendLocation').onclick = () => {
+    const message = `موقعي الحالي:\nhttps://www.google.com/maps?q=${lat},${lon}`;
+    window.location.href = `mailto:?subject=موقعي الحالي&body=${encodeURIComponent(message)}`;
+};
+</script>
+</body>
+</html>
